@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CleanAir India — Breathe Easy, Live Better</title>
+<meta name="description" content="Learn about air pollution in India: sources, health effects, AQI categories, government action, a free exposure calculator and a live air quality monitor powered by Open-Meteo.">
+<meta name="keywords" content="air pollution India, AQI, PM2.5, NCAP, GRAP, EVS, environmental studies">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10222b; --ink-soft:#4a5d68; --line:#dbe5ea; --bg:#f5f9fb; --card:#ffffff;
+  --brand:#0b6e8a; --brand-dark:#084b5f; --brand-light:#d9f0f6; --accent:#f2a516;
+  --good:#2e9e5b; --mod:#f2c418; --usg:#f58a1f; --bad:#e0402f; --vbad:#8a3fb8; --haz:#7a1f3d;
+  --radius:16px; --shadow:0 6px 24px rgba(16,34,43,.08);
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;text-wrap:balance}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+section{padding:84px 0}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);background:var(--brand-light);padding:5px 12px;border-radius:99px;margin-bottom:14px}
+.sec-head{text-align:center;max-width:680px;margin:0 auto 48px}
+.sec-head h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:12px}
+.sec-head p{color:var(--ink-soft)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:600 1rem var(--body);padding:13px 24px;border-radius:99px;transition:.2s}
+.btn-primary{background:var(--accent);color:#2a1d00}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(242,165,22,.4)}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.btn-ghost:hover{background:rgba(255,255,255,.25)}
+.btn-brand{background:var(--brand);color:#fff}
+.btn-brand:hover{background:var(--brand-dark)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(8,75,95,.97);backdrop-filter:blur(8px)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:700 1.25rem var(--display);color:#fff}
+.nav-links{display:flex;gap:4px;list-style:none;align-items:center}
+.nav-links a{color:#cfe6ee;font-size:.92rem;padding:8px 11px;border-radius:8px}
+.nav-links a:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav-links .cta{background:var(--accent);color:#2a1d00;font-weight:600}
+.burger{display:none;background:none;border:0;color:#fff;font-size:1.7rem;cursor:pointer}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,#07303d 0%,#0b6e8a 60%,#2a93ab 100%);color:#fff;padding:96px 0 84px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% -10%;height:60%;background:radial-gradient(ellipse at center,rgba(255,255,255,.12),transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;position:relative;z-index:1}
+.hero .eyebrow{background:rgba(255,255,255,.15);color:#fff}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);margin-bottom:18px}
+.hero p.lead{font-size:1.12rem;color:#d4eaf1;max-width:540px;margin-bottom:28px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.hero-stats{display:grid;gap:14px}
+.hstat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);padding:16px 20px}
+.hstat b{font:700 2.1rem var(--display);display:block;line-height:1}
+.hstat span{font-size:.88rem;color:#cfe6ee}
+.aqi-strip{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:30px;max-width:540px}
+.aqi-strip i{flex:1}
+.aqi-labels{display:flex;justify-content:space-between;font-size:.72rem;color:#b9dbe6;max-width:540px;margin-top:6px}
+
+/* PROCESS */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.step{background:var(--card);border-radius:var(--radius);padding:24px 18px;box-shadow:var(--shadow);position:relative}
+.step .num{position:absolute;top:12px;right:14px;font:700 .8rem var(--display);color:var(--brand);opacity:.5}
+.step .ico{font-size:2rem;margin-bottom:10px}
+.step h3{font-size:1.05rem;margin-bottom:8px}
+.step p{font-size:.9rem;color:var(--ink-soft)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:36px;font-weight:600;color:var(--brand-dark)}
+.flow span.arrow{color:var(--accent)}
+.flow .pill{background:var(--brand-light);padding:8px 16px;border-radius:99px}
+
+/* CARDS */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:1px solid var(--line);transition:.2s}
+.card:hover{transform:translateY(-4px)}
+.card .ico{font-size:1.9rem;margin-bottom:10px}
+.card h3{font-size:1.08rem;margin-bottom:8px}
+.card p{font-size:.92rem;color:var(--ink-soft)}
+.tag{display:inline-block;margin-top:12px;font-size:.72rem;font-weight:600;color:var(--brand-dark);background:var(--brand-light);padding:3px 10px;border-radius:99px}
+.alt{background:#fff}
+
+/* SYSTEMS */
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:30px}
+.tab{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:10px 20px;border-radius:99px;font:600 .95rem var(--body);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.panel{display:none;grid-template-columns:1.1fr .9fr;gap:30px;background:var(--card);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow)}
+.panel.active{display:grid}
+.panel h3{font-size:1.5rem;margin-bottom:10px}
+.panel > div > p{color:var(--ink-soft);margin-bottom:14px}
+.panel ul{list-style:none;display:grid;gap:7px;margin-bottom:16px;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips span{background:var(--brand-light);color:var(--brand-dark);padding:5px 12px;border-radius:99px;font-size:.82rem;font-weight:500}
+.diagram{background:var(--bg);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;font-weight:500;font-size:.93rem}
+.diagram .down{color:var(--accent);font-weight:700}
+.diagram .dstep{background:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:10px;width:100%}
+
+/* CALCULATOR + MONITOR */
+.calc-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:24px}
+.box{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
+.box h3{font-size:1.2rem;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+label small{font-weight:400;color:var(--ink-soft)}
+input,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{border-color:var(--brand);outline:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result-empty{text-align:center;color:var(--ink-soft);padding:40px 10px}
+.result-empty .big{font-size:2.6rem}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.res{background:var(--bg);border-radius:12px;padding:16px}
+.res .v{font:700 1.7rem var(--display);line-height:1.1}
+.res .l{font-size:.82rem;color:var(--ink-soft);margin-top:4px}
+.badge{display:inline-block;padding:5px 14px;border-radius:99px;font-weight:600;font-size:.85rem}
+.note{font-size:.82rem;color:var(--ink-soft);margin-top:10px}
+.monitor{background:linear-gradient(180deg,#e8f4f8,#f5f9fb)}
+.search-row{display:flex;gap:10px;margin-bottom:6px}
+.search-row input{flex:1}
+.suggest{list-style:none;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.suggest button{width:100%;text-align:left;background:none;border:0;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:1px solid var(--line)}
+.suggest button:hover{background:var(--brand-light)}
+.loc{font-weight:600;color:var(--brand-dark);margin:8px 0 2px}
+.status{padding:12px 16px;border-radius:10px;background:var(--brand-light);color:var(--brand-dark);font-size:.9rem;margin:10px 0}
+.status.err{background:#fde8e5;color:#8a1f12}
+.mon-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:24px;margin-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
+.tile{background:var(--card);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.tile .t{font-size:.78rem;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font:700 1.8rem var(--display);margin:4px 0 2px;line-height:1.1}
+.tile .s{font-size:.8rem;color:var(--ink-soft)}
+.tile.wide{grid-column:span 2}
+.analysis{background:var(--brand-dark);color:#e5f3f8;border-radius:14px;padding:18px 20px;font-size:.93rem}
+.analysis h4{color:#fff;margin-bottom:6px}
+.chart-box{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+.chart-box h4{margin-bottom:10px;font-size:1rem}
+canvas{width:100%;height:230px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.75rem;color:var(--ink-soft);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* IMPACT */
+.impact{background:var(--brand-dark);color:#fff}
+.impact .sec-head p{color:#b9dbe6}
+.impact .eyebrow{background:rgba(255,255,255,.15);color:#fff}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:50px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);padding:24px}
+.stat .n{font:700 2.8rem var(--display);color:var(--accent);line-height:1}
+.stat p{font-size:.93rem;color:#cfe6ee;margin-top:8px}
+.impact h3.sub{text-align:center;font-size:1.5rem;margin-bottom:22px}
+.scheme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.scheme{background:#fff;color:var(--ink);border-radius:var(--radius);padding:20px}
+.scheme .ico{font-size:1.7rem;margin-bottom:8px}
+.scheme h4{font-size:1rem;margin-bottom:6px}
+.scheme p{font-size:.86rem;color:var(--ink-soft)}
+.aqi-table{width:100%;border-collapse:collapse;margin-top:46px;background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;font-size:.9rem}
+.aqi-table th,.aqi-table td{padding:11px 14px;text-align:left}
+.aqi-table th{background:#e8f4f8;font-family:var(--display)}
+.aqi-table tr+tr td{border-top:1px solid var(--line)}
+.tw{overflow-x:auto}
+
+/* FAQ */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
+details{background:var(--card);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 22px;font-weight:600;font-family:var(--display);list-style:none;display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;color:var(--brand);line-height:1}
+details[open] summary::after{content:"−"}
+details .ans{padding:0 22px 20px;color:var(--ink-soft);font-size:.95rem}
+details .ans li{margin-left:18px}
+
+/* CTA + FOOTER */
+.cta-band{background:linear-gradient(135deg,#0b6e8a,#2a93ab);color:#fff;text-align:center;padding:72px 0}
+.cta-band h2{font-size:clamp(1.8rem,4vw,2.5rem);margin-bottom:10px}
+.cta-band p{color:#d4eaf1;margin-bottom:24px}
+footer{background:#07242e;color:#a9c7d2;padding:56px 0 24px;font-size:.92rem}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:30px;margin-bottom:34px}
+footer h4{color:#fff;margin-bottom:12px;font-size:1rem}
+footer ul{list-style:none;display:grid;gap:7px}
+footer a:hover{color:#fff}
+.sub-form{display:flex;gap:8px;margin-top:8px}
+.sub-form input{background:#0e3441;border-color:#1c4a5a;color:#fff}
+.copy{border-top:1px solid #1c4a5a;padding-top:18px;text-align:center;font-size:.84rem}
+.totop{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#2a1d00;font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow);display:none}
+.totop.show{display:block}
+
+@media (max-width:980px){
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .grid4,.scheme-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-grid,.calc-grid,.mon-layout,.panel{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .burger{display:block}
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:#084b5f;flex-direction:column;align-items:stretch;padding:10px 20px 18px}
+  .nav-links.open{display:flex}
+  section{padding:60px 0}
+}
+@media (max-width:560px){
+  .steps,.grid4,.scheme-grid,.stat-grid,.foot-grid,.row2,.res-grid{grid-template-columns:1fr}
+  .tile.wide{grid-column:span 2}
+  .search-row{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a href="#home" class="logo">🌬️ CleanAir India</a>
+    <button class="burger" id="burger" aria-label="Toggle menu">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#effects">Effects</a></li>
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#calculator">Calculator</a></li>
+      <li><a href="#live-monitor">Live Monitor</a></li>
+      <li><a href="#stats">Impact</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#calculator" class="cta">Try Calculator</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HOME -->
+<header class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">🌿 EVS Project · Air Pollution</span>
+      <h1>Know Your Air. Protect Every Breath.</h1>
+      <p class="lead">Air pollution is India's biggest environmental health risk. Understand where it comes from, what it does to our bodies, and what we can do about it — with a live air quality monitor for any city.</p>
+      <div class="hero-btns">
+        <a href="#how-it-works" class="btn btn-primary">Explore How It Works 🌫️</a>
+        <a href="#live-monitor" class="btn btn-ghost">Check Live AQI 🛰️</a>
+      </div>
+      <div class="aqi-strip" aria-hidden="true">
+        <i style="background:var(--good)"></i><i style="background:var(--mod)"></i><i style="background:var(--usg)"></i><i style="background:var(--bad)"></i><i style="background:var(--vbad)"></i><i style="background:var(--haz)"></i>
+      </div>
+      <div class="aqi-labels"><span>Good</span><span>Moderate</span><span>Unhealthy</span><span>Hazardous</span></div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b data-count="5" data-suffix=" µg/m³">0</b><span>WHO annual PM2.5 guideline (2021)</span></div>
+      <div class="hstat"><b data-count="40" data-suffix=" µg/m³">0</b><span>India's national annual PM2.5 standard</span></div>
+      <div class="hstat"><b data-count="1.67" data-dec="2" data-suffix=" M">0</b><span>Deaths linked to air pollution in India, 2019 (Lancet Planetary Health)</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">The Process</span>
+      <h2>How Air Pollution Happens</h2>
+      <p>From a tailpipe or a chimney to your lungs — a five-step chain that can be broken at every stage.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><div class="ico">🏭</div><h3>Emission Sources</h3><p>Vehicles, factories, power plants, construction dust, crop burning and cooking fires release gases and particles.</p></div>
+      <div class="step"><span class="num">02</span><div class="ico">💨</div><h3>Release into Air</h3><p>Pollutants such as PM2.5, PM10, NO₂, SO₂, CO and ground-level ozone mix into the lower atmosphere.</p></div>
+      <div class="step"><span class="num">03</span><div class="ico">🌡️</div><h3>Weather Traps It</h3><p>In winter, cold air and low wind speed create temperature inversion, which keeps smog close to the ground.</p></div>
+      <div class="step"><span class="num">04</span><div class="ico">🫁</div><h3>We Breathe It In</h3><p>PM2.5 is smaller than 2.5 micrometres. It reaches deep into the lungs and can enter the bloodstream.</p></div>
+      <div class="step"><span class="num">05</span><div class="ico">✅</div><h3>Act &amp; Reduce</h3><p>Cleaner fuels, public transport, rules for industry, green cover and personal protection lower the harm.</p></div>
+    </div>
+    <div class="flow">
+      <span class="pill">🏭 Source</span><span class="arrow">→</span>
+      <span class="pill">💨 Emission</span><span class="arrow">→</span>
+      <span class="pill">🌫️ Smog / Haze</span><span class="arrow">→</span>
+      <span class="pill">🫁 Exposure</span><span class="arrow">→</span>
+      <span class="pill">🌿 Solutions</span>
+    </div>
+  </div>
+</section>
+
+<!-- EFFECTS -->
+<section id="effects" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Why It Matters</span>
+      <h2>Effects of Air Pollution</h2>
+      <p>The damage reaches our health, economy, crops, climate and wildlife.</p>
+    </div>
+    <div class="grid4">
+      <div class="card"><div class="ico">🫁</div><h3>Respiratory Disease</h3><p>Asthma, bronchitis and COPD get worse. Children and the elderly are most at risk.</p><span class="tag">Health</span></div>
+      <div class="card"><div class="ico">❤️</div><h3>Heart &amp; Stroke Risk</h3><p>Fine particles inflame blood vessels and raise the risk of heart attack and stroke.</p><span class="tag">Health</span></div>
+      <div class="card"><div class="ico">👶</div><h3>Child Development</h3><p>Exposure during pregnancy and childhood is linked to low birth weight and reduced lung growth.</p><span class="tag">Vulnerable Groups</span></div>
+      <div class="card"><div class="ico">🌾</div><h3>Crop Losses</h3><p>Ground-level ozone and haze reduce sunlight and damage wheat, rice and other crops.</p><span class="tag">Agriculture</span></div>
+      <div class="card"><div class="ico">🌧️</div><h3>Acid Rain</h3><p>SO₂ and NOₓ turn into acids in the atmosphere, harming soil, lakes, forests and buildings.</p><span class="tag">Ecosystem</span></div>
+      <div class="card"><div class="ico">🕌</div><h3>Heritage Damage</h3><p>Pollutants corrode marble and stone. The Taj Mahal's yellowing is a well-known example.</p><span class="tag">Heritage</span></div>
+      <div class="card"><div class="ico">🌍</div><h3>Climate Change</h3><p>Black carbon, methane and ozone warm the planet. Many air pollutants and greenhouse gases share the same sources.</p><span class="tag">Climate</span></div>
+      <div class="card"><div class="ico">💸</div><h3>Economic Cost</h3><p>Sick days, hospital bills and lost productivity cost the country a measurable share of its GDP every year.</p><span class="tag">Economy</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section id="sources">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Source Types</span>
+      <h2>Major Sources of Air Pollution</h2>
+      <p>Each source needs a different solution. Pick one to see how it works.</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="p1">🚗 Vehicles</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="p2">🏭 Industry &amp; Power</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="p3">🌾 Crop Burning</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="p4">🍲 Household &amp; Dust</button>
+    </div>
+
+    <div class="panel active" id="p1">
+      <div>
+        <h3>Vehicular Emissions</h3>
+        <p>Petrol and diesel engines release NO₂, CO, hydrocarbons and fine particles. Traffic is a major urban source, and its share is highest where roads are congested.</p>
+        <ul>
+          <li>✅ Diesel engines emit more NOₓ and particulate matter</li>
+          <li>✅ Bharat Stage VI norms apply nationwide since April 2020</li>
+          <li>✅ Idling in traffic increases emissions per kilometre</li>
+          <li>✅ Old vehicles without maintenance pollute far more</li>
+          <li>✅ Metro, buses, EVs and cycling cut emissions at source</li>
+        </ul>
+        <strong>Key solutions:</strong>
+        <div class="chips"><span>BS-VI Fuel</span><span>Electric Vehicles</span><span>Metro &amp; Buses</span><span>PUC Checks</span><span>Odd-Even Trials</span></div>
+      </div>
+      <div class="diagram">
+        <div class="dstep">🚗 Fuel combustion in engine</div><div class="down">⬇️</div>
+        <div class="dstep">💨 Exhaust: NO₂, CO, PM2.5</div><div class="down">⬇️</div>
+        <div class="dstep">🛣️ Builds up near roads</div><div class="down">⬇️</div>
+        <div class="dstep">🚶 Pedestrians &amp; commuters inhale it</div><div class="down">⬇️</div>
+        <div class="dstep">🌿 Fix: clean fuel + public transport</div>
+      </div>
+    </div>
+
+    <div class="panel" id="p2">
+      <div>
+        <h3>Industry &amp; Thermal Power</h3>
+        <p>Coal-fired power plants, brick kilns, steel and cement units burn fuel at large scale and release SO₂, NOₓ, fly ash and fine particles from tall stacks.</p>
+        <ul>
+          <li>✅ Coal power is a large source of SO₂ in India</li>
+          <li>✅ Flue Gas Desulphurisation (FGD) removes sulphur</li>
+          <li>✅ Electrostatic precipitators capture fly ash</li>
+          <li>✅ Zig-zag brick kilns burn cleaner than old kilns</li>
+          <li>✅ Online emission monitoring improves compliance</li>
+        </ul>
+        <strong>Technologies used:</strong>
+        <div class="chips"><span>FGD</span><span>ESP Filters</span><span>Zig-zag Kilns</span><span>CEMS Monitoring</span><span>Renewables</span></div>
+      </div>
+      <div class="diagram">
+        <div class="dstep">⚡ Coal / fuel burning</div><div class="down">⬇️</div>
+        <div class="dstep">🏭 Stack emits SO₂, NOₓ, fly ash</div><div class="down">⬇️</div>
+        <div class="dstep">🔍 Scrubbers &amp; precipitators</div><div class="down">⬇️</div>
+        <div class="dstep">🌤️ Cleaner flue gas released</div><div class="down">⬇️</div>
+        <div class="dstep">☀️ Long-term: solar &amp; wind</div>
+      </div>
+    </div>
+
+    <div class="panel" id="p3">
+      <div>
+        <h3>Stubble &amp; Biomass Burning</h3>
+        <p>After the rice harvest, farmers in Punjab and Haryana burn leftover straw to clear fields quickly. In October–November, the smoke travels towards Delhi-NCR.</p>
+        <ul>
+          <li>✅ Seasonal, but causes very high PM2.5 spikes</li>
+          <li>✅ Happy Seeder sows wheat directly into straw</li>
+          <li>✅ Straw can become fuel, compost or biogas</li>
+          <li>✅ Satellites track fire counts every day</li>
+          <li>✅ Machinery subsidies are offered under central schemes</li>
+        </ul>
+        <strong>Alternatives:</strong>
+        <div class="chips"><span>Happy Seeder</span><span>Bio-decomposer</span><span>Biomass Pellets</span><span>Biogas / CBG</span></div>
+      </div>
+      <div class="diagram">
+        <div class="dstep">🌾 Paddy harvested</div><div class="down">⬇️</div>
+        <div class="dstep">🔥 Straw burned in field</div><div class="down">⬇️</div>
+        <div class="dstep">🌫️ Smoke + winter inversion</div><div class="down">⬇️</div>
+        <div class="dstep">🏙️ Smog over northern cities</div><div class="down">⬇️</div>
+        <div class="dstep">♻️ Fix: in-situ &amp; ex-situ management</div>
+      </div>
+    </div>
+
+    <div class="panel" id="p4">
+      <div>
+        <h3>Household Fuel, Dust &amp; Waste Burning</h3>
+        <p>Cooking with wood, dung and coal creates indoor air pollution. Construction sites, unpaved roads and open waste burning add dust and toxic smoke outdoors.</p>
+        <ul>
+          <li>✅ Indoor smoke affects women and children the most</li>
+          <li>✅ LPG connections cut cooking smoke indoors</li>
+          <li>✅ Dust control rules: covering sites, water sprinkling</li>
+          <li>✅ Burning garbage releases dioxins and fine particles</li>
+          <li>✅ Green belts along roads help trap dust</li>
+        </ul>
+        <strong>Schemes &amp; actions:</strong>
+        <div class="chips"><span>PM Ujjwala Yojana</span><span>Dust Mitigation Rules</span><span>Waste Segregation</span><span>Urban Greening</span></div>
+      </div>
+      <div class="diagram">
+        <div class="dstep">🍲 Chulha / open waste burning</div><div class="down">⬇️</div>
+        <div class="dstep">💨 Smoke &amp; fine particles</div><div class="down">⬇️</div>
+        <div class="dstep">🏠 Poor ventilation indoors</div><div class="down">⬇️</div>
+        <div class="dstep">🫁 Long-term lung damage</div><div class="down">⬇️</div>
+        <div class="dstep">🔥 Fix: LPG, ventilation, waste rules</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">💨 Free Tool</span>
+      <h2>Air Pollution Exposure Calculator</h2>
+      <p>Choose a city or enter your own PM2.5 value. See the AQI category, what it means for your lungs, and how much a mask or purifier helps.</p>
+    </div>
+    <div class="calc-grid">
+      <div class="box">
+        <h3>Enter Your Details</h3>
+        <label for="cCity">📍 City / Region</label>
+        <select id="cCity">
+          <option value="custom">Custom (enter manually)</option>
+          <option value="92" selected>Delhi (≈ 92 µg/m³ annual avg)</option>
+          <option value="70">Lucknow (≈ 70 µg/m³)</option>
+          <option value="55">Jaipur (≈ 55 µg/m³)</option>
+          <option value="50">Kolkata (≈ 50 µg/m³)</option>
+          <option value="48">Ahmedabad (≈ 48 µg/m³)</option>
+          <option value="42">Hyderabad (≈ 42 µg/m³)</option>
+          <option value="40">Mumbai (≈ 40 µg/m³)</option>
+          <option value="38">Pune (≈ 38 µg/m³)</option>
+          <option value="32">Chennai (≈ 32 µg/m³)</option>
+          <option value="30">Bengaluru (≈ 30 µg/m³)</option>
+        </select>
+        <label for="cPm">🌫️ PM2.5 level (µg/m³) <small>Check the Live Monitor for today's value</small></label>
+        <input type="number" id="cPm" min="1" max="1000" step="1" value="92">
+        <div class="row2">
+          <div><label for="cOut">🚶 Hours outdoors / day</label><input type="number" id="cOut" min="0" max="24" step="0.5" value="3"></div>
+          <div><label for="cDays">📅 Days to count</label><input type="number" id="cDays" min="1" max="365" step="1" value="30"></div>
+        </div>
+        <label for="cMask">😷 Protection outdoors</label>
+        <select id="cMask">
+          <option value="0">None</option>
+          <option value="0.3">Cloth / surgical mask (≈ 30% less)</option>
+          <option value="0.9">Well-fitted N95 / FFP2 (≈ 90% less)</option>
+        </select>
+        <label for="cPur">🏠 Indoor air purifier (HEPA)</label>
+        <select id="cPur">
+          <option value="0">No purifier</option>
+          <option value="1">Yes, running indoors</option>
+        </select>
+        <button class="btn btn-brand" id="cGo" style="margin-top:20px;width:100%;justify-content:center">💨 Calculate My Exposure</button>
+      </div>
+      <div class="box">
+        <h3>📊 Your Exposure Estimate</h3>
+        <div id="cEmpty" class="result-empty"><div class="big">🌫️</div><p>Fill in the form and click <b>Calculate</b>.</p></div>
+        <div id="cOutBox" hidden>
+          <p><span class="badge" id="cBadge"></span></p>
+          <div class="res-grid" style="margin-top:14px">
+            <div class="res"><div class="v" id="rAqi">0</div><div class="l">AQI for this PM2.5 (US scale)</div></div>
+            <div class="res"><div class="v" id="rEff">0</div><div class="l">Effective average PM2.5 you breathe (µg/m³)</div></div>
+            <div class="res"><div class="v" id="rCig">0</div><div class="l">Cigarettes / day equivalent</div></div>
+            <div class="res"><div class="v" id="rTot">0</div><div class="l">Cigarette equivalent over the chosen days</div></div>
+            <div class="res"><div class="v" id="rWho">0×</div><div class="l">Times above WHO annual guideline (5 µg/m³)</div></div>
+            <div class="res"><div class="v" id="rSave">0%</div><div class="l">Exposure reduced by your protection</div></div>
+          </div>
+          <div class="analysis"><h4>What this means</h4><p id="rAdvice"></p></div>
+          <p class="note">Formula: Effective PM2.5 = (outdoor hours × PM2.5 × (1 − mask effect) + indoor hours × PM2.5 × 0.6 × purifier factor) ÷ 24. Indoor air is assumed to carry 60% of outdoor PM2.5 and a HEPA purifier cuts that by about 70%. Cigarette equivalent uses the Berkeley Earth rule of thumb: 22 µg/m³ of PM2.5 ≈ 1 cigarette a day. These are rough estimates for learning, not medical advice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE MONITOR -->
+<section id="live-monitor" class="monitor">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">📡 Real-Time Data</span>
+      <h2>Live Air Quality Monitor</h2>
+      <p>Real hourly PM2.5 and AQI data from the Open-Meteo Air Quality API for any city: the past 7 days plus a 3-day forecast.</p>
+    </div>
+    <div class="box">
+      <h3>🔍 City Search</h3>
+      <div class="search-row">
+        <input type="text" id="mQ" placeholder="Search a city, e.g. Bengaluru, Delhi, Patna" aria-label="Search city">
+        <button class="btn btn-brand" id="mSearch">🛰️ Search</button>
+      </div>
+      <ul class="suggest" id="mSuggest" hidden></ul>
+      <p class="loc" id="mLoc">Delhi, India (28.6519° N, 77.2315° E)</p>
+      <div id="mStatus" class="status">Connecting to Open-Meteo… fetching air quality data.</div>
+    </div>
+
+    <div class="mon-layout">
+      <div>
+        <div class="box">
+          <h3>⚙️ Personal Settings</h3>
+          <div class="row2">
+            <div><label for="mOut">🚶 Hours outdoors</label><input type="number" id="mOut" min="0" max="24" step="0.5" value="3"></div>
+            <div><label for="mMask">😷 Mask</label>
+              <select id="mMask"><option value="0">None</option><option value="0.3">Surgical</option><option value="0.9">N95</option></select></div>
+          </div>
+          <label for="mPur">🏠 Purifier indoors</label>
+          <select id="mPur"><option value="0">No</option><option value="1">Yes</option></select>
+          <button class="btn btn-brand" id="mRecalc" style="margin-top:16px;width:100%;justify-content:center">⚡ Recalculate</button>
+        </div>
+        <div class="tiles">
+          <div class="tile"><div class="t">Current AQI</div><div class="v" id="tAqi">—</div><div class="s" id="tAqiCat">Loading</div></div>
+          <div class="tile"><div class="t">PM2.5 now</div><div class="v" id="tPm25">—</div><div class="s">µg/m³</div></div>
+          <div class="tile"><div class="t">PM10 now</div><div class="v" id="tPm10">—</div><div class="s">µg/m³</div></div>
+          <div class="tile"><div class="t">24h average</div><div class="v" id="tAvg">—</div><div class="s">PM2.5 µg/m³, last 24 h</div></div>
+          <div class="tile"><div class="t">🚬 Cigarettes today</div><div class="v" id="tCig">—</div><div class="s">equivalent, 24 h average</div></div>
+          <div class="tile"><div class="t">😷 Your exposure</div><div class="v" id="tYou">—</div><div class="s">µg/m³ with your settings</div></div>
+          <div class="tile wide"><div class="t">🕒 Cleanest hour in the next 24 h</div><div class="v" id="tBest">—</div><div class="s" id="tBestS">Best time for a walk or exercise</div></div>
+        </div>
+        <div class="analysis"><h4>💡 System Analysis</h4><p id="mAdvice">Loading live data…</p></div>
+      </div>
+      <div>
+        <div class="chart-box">
+          <h4>📊 Daily Average PM2.5 (µg/m³)</h4>
+          <canvas id="chDaily" aria-label="Daily average PM2.5 bar chart"></canvas>
+          <div class="legend"><span><i style="background:var(--good)"></i>Good</span><span><i style="background:var(--mod)"></i>Moderate</span><span><i style="background:var(--usg)"></i>Sensitive</span><span><i style="background:var(--bad)"></i>Unhealthy</span><span><i style="background:var(--vbad)"></i>Very unhealthy</span><span><i style="background:var(--haz)"></i>Hazardous</span><span>Lighter bars = forecast</span></div>
+        </div>
+        <div class="chart-box">
+          <h4>📈 Hourly US AQI (7 days back, 3 days ahead)</h4>
+          <canvas id="chHourly" aria-label="Hourly AQI line chart"></canvas>
+          <div class="legend"><span><i style="background:var(--brand)"></i>Hourly AQI</span><span><i style="background:var(--accent)"></i>Now</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section id="stats" class="impact">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">National Impact</span>
+      <h2>India's Air Quality Challenge</h2>
+      <p>The numbers show the urgency, and the policies show the direction.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><div class="n"><span data-count="1.67" data-dec="2">0</span> M</div><p>premature deaths in India linked to air pollution in 2019, according to a Lancet Planetary Health study.</p></div>
+      <div class="stat"><div class="n"><span data-count="131">0</span></div><p>cities are covered by the National Clean Air Programme (NCAP), the "non-attainment" cities.</p></div>
+      <div class="stat"><div class="n"><span data-count="8">0</span>×</div><p>is how far Delhi's yearly PM2.5 average exceeds the WHO guideline of 5 µg/m³ in many years.</p></div>
+      <div class="stat"><div class="n"><span data-count="2.5" data-dec="1">0</span> µm</div><p>is the size of PM2.5, about 30 times thinner than a human hair, so it passes deep into the lungs.</p></div>
+      <div class="stat"><div class="n"><span data-count="2020">0</span></div><p>is the year Bharat Stage VI fuel and engine norms became mandatory across India.</p></div>
+      <div class="stat"><div class="n"><span data-count="2016">0</span></div><p>is the year PM Ujjwala Yojana started, to give LPG connections to poor households.</p></div>
+    </div>
+
+    <h3 class="sub">🏛️ Government Programmes Against Air Pollution</h3>
+    <div class="scheme-grid">
+      <div class="scheme"><div class="ico">🌬️</div><h4>National Clean Air Programme</h4><p>Launched in 2019. City-level action plans to cut PM10 and PM2.5 levels in 131 cities.</p></div>
+      <div class="scheme"><div class="ico">🚨</div><h4>GRAP (Delhi-NCR)</h4><p>Graded Response Action Plan: stricter measures, such as construction bans, apply as AQI worsens.</p></div>
+      <div class="scheme"><div class="ico">🔥</div><h4>PM Ujjwala Yojana</h4><p>Clean cooking gas connections replace smoky chulhas and protect women's health.</p></div>
+      <div class="scheme"><div class="ico">🚗</div><h4>BS-VI &amp; FAME</h4><p>Cleaner fuel norms, plus incentives for electric and hybrid vehicles.</p></div>
+    </div>
+
+    <h3 class="sub" style="margin-top:50px">🎨 Understanding the AQI Scale (US EPA)</h3>
+    <div class="tw">
+      <table class="aqi-table">
+        <thead><tr><th>AQI</th><th>Category</th><th>PM2.5 (24 h, µg/m³)</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>0–50</td><td><span class="badge" style="background:var(--good);color:#fff">Good</span></td><td>0–12</td><td>Enjoy outdoor activity.</td></tr>
+          <tr><td>51–100</td><td><span class="badge" style="background:var(--mod);color:#2a2200">Moderate</span></td><td>12.1–35.4</td><td>Very sensitive people should limit long exertion.</td></tr>
+          <tr><td>101–150</td><td><span class="badge" style="background:var(--usg);color:#2a1500">Unhealthy for sensitive groups</span></td><td>35.5–55.4</td><td>Children, elderly and people with asthma should reduce outdoor time.</td></tr>
+          <tr><td>151–200</td><td><span class="badge" style="background:var(--bad);color:#fff">Unhealthy</span></td><td>55.5–150.4</td><td>Everyone should reduce heavy outdoor exercise.</td></tr>
+          <tr><td>201–300</td><td><span class="badge" style="background:var(--vbad);color:#fff">Very unhealthy</span></td><td>150.5–250.4</td><td>Avoid outdoor activity. Wear an N95 if you must go out.</td></tr>
+          <tr><td>301+</td><td><span class="badge" style="background:var(--haz);color:#fff">Hazardous</span></td><td>250.5+</td><td>Stay indoors with clean air. Seek medical help if you feel unwell.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="color:#b9dbe6;text-align:center;margin-top:12px">India's CPCB also publishes its own National AQI with different breakpoints. This site uses the US EPA scale because that is what the live data source provides.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>Frequently Asked Questions</h2>
+      <p>Quick answers to common questions about air pollution and AQI.</p>
+    </div>
+    <div class="faq">
+      <details><summary>What is PM2.5 and why is it dangerous?</summary><div class="ans">PM2.5 means particulate matter with a diameter of 2.5 micrometres or less. These particles are so small that they bypass the nose and throat, reach the deepest parts of the lungs and some can enter the blood. Long-term exposure is linked to asthma, lung cancer, heart disease and stroke.</div></details>
+      <details><summary>What is AQI and how is it calculated?</summary><div class="ans">The Air Quality Index turns the concentrations of several pollutants into one number from 0 upwards. For each pollutant (PM2.5, PM10, NO₂, SO₂, CO, O₃) a sub-index is found from standard breakpoints. The highest sub-index becomes the AQI. Higher means worse air.</div></details>
+      <details><summary>Why is air worse in Indian cities during winter?</summary><div class="ans"><ul><li>Cold air and low wind speed trap pollutants near the ground (temperature inversion).</li><li>Crop-residue burning in October–November adds smoke in the north.</li><li>Festival fireworks, heating fires and more traffic add to the load.</li><li>There is little rain to wash pollutants out of the air.</li></ul></div></details>
+      <details><summary>Do masks really help?</summary><div class="ans">A well-fitted N95 or FFP2 respirator filters most fine particles. Loose cloth or surgical masks filter much less because air leaks around the edges. A mask only helps if it fits tightly over the nose and mouth, so check the seal on your face.</div></details>
+      <details><summary>Is indoor air safe when outdoor air is bad?</summary><div class="ans">Indoor air is usually cleaner than outdoor air but not clean. Cooking, incense and mosquito coils add particles. Keep windows closed during severe smog, ventilate when the outdoor AQI is lower, and use a HEPA purifier sized for the room if you can.</div></details>
+      <details><summary>What can a student or a family do to reduce pollution?</summary><div class="ans"><ul><li>Walk, cycle, carpool or use public transport.</li><li>Switch off the engine at red lights.</li><li>Never burn leaves, garbage or plastic.</li><li>Plant and protect trees, and use LED lights and efficient appliances.</li><li>Service vehicles regularly and keep PUC certificates valid.</li></ul></div></details>
+      <details><summary>Where does the live data on this page come from?</summary><div class="ans">The Live Monitor uses the free Open-Meteo Air Quality API, which provides modelled hourly data for any location. Modelled values can differ from readings at a nearby CPCB ground station, so use them as a guide. For official readings, check the CPCB's Sameer app or the AQI dashboard.</div></details>
+    </div>
+  </div>
+</section>
+
+<div class="cta-band">
+  <div class="wrap">
+    <h2>Ready to Breathe Cleaner Air?</h2>
+    <p>Every small action adds up. Check your city's air and protect your family today.</p>
+    <a href="#live-monitor" class="btn btn-primary">Check My City's AQI</a>
+    <a href="https://cpcb.nic.in" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-left:8px">Visit CPCB</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>🌬️ CleanAir India</h4><p>An EVS project promoting awareness of air pollution and clean air solutions across India.</p></div>
+      <div><h4>Quick Links</h4><ul>
+        <li><a href="#how-it-works">How It Works</a></li><li><a href="#effects">Effects</a></li><li><a href="#sources">Sources</a></li><li><a href="#calculator">Calculator</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Official Resources</h4><ul>
+        <li><a href="https://cpcb.nic.in" target="_blank" rel="noopener">CPCB</a></li>
+        <li><a href="https://moef.gov.in" target="_blank" rel="noopener">Ministry of Environment</a></li>
+        <li><a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></li>
+        <li><a href="https://www.who.int/health-topics/air-pollution" target="_blank" rel="noopener">WHO Air Pollution</a></li></ul></div>
+      <div><h4>Stay Updated</h4><p>Get clean-air tips by email.</p>
+        <form class="sub-form" id="subForm"><input type="email" id="subEmail" placeholder="you@example.com" aria-label="Email address" required><button class="btn btn-primary" type="submit">Subscribe</button></form>
+        <p id="subMsg" style="font-size:.82rem;margin-top:8px"></p></div>
+    </div>
+    <p class="copy">© 2026 CleanAir India. Built for EVS learning. 🇮🇳 | Facts from WHO, CPCB, Lancet Planetary Health and Berkeley Earth. Live data: Open-Meteo.</p>
+  </div>
+</footer>
+<button class="totop" id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- nav, scroll, tabs ---------- */
+$('burger').addEventListener('click',function(){$('navLinks').classList.toggle('open')});
+document.querySelectorAll('#navLinks a').forEach(function(a){a.addEventListener('click',function(){$('navLinks').classList.remove('open')})});
+window.addEventListener('scroll',function(){$('toTop').classList.toggle('show',window.scrollY>600)});
+$('toTop').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+    t.setAttribute('aria-selected','true');
+    $(t.dataset.tab).classList.add('active');
+  });
+});
+$('subForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  $('subMsg').textContent='Thanks! This is a demo form, so no email address is stored.';
+  $('subEmail').value='';
+});
+
+/* ---------- counters ---------- */
+function runCount(el){
+  var end=parseFloat(el.dataset.count),dec=parseInt(el.dataset.dec||'0',10),suf=el.dataset.suffix||'';
+  var start=null,dur=1400;
+  function frame(ts){
+    if(start===null)start=ts;
+    var p=Math.min((ts-start)/dur,1),v=end*(1-Math.pow(1-p,3));
+    el.textContent=v.toFixed(dec)+suf;
+    if(p<1)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+var counters=document.querySelectorAll('[data-count]');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){runCount(e.target);io.unobserve(e.target)}});
+  },{threshold:.4});
+  counters.forEach(function(c){io.observe(c)});
+}else{
+  counters.forEach(function(c){c.textContent=parseFloat(c.dataset.count).toFixed(parseInt(c.dataset.dec||'0',10))+(c.dataset.suffix||'')});
+}
+
+/* ---------- AQI helpers ---------- */
+var BP=[[0,12,0,50],[12.1,35.4,51,100],[35.5,55.4,101,150],[55.5,150.4,151,200],[150.5,250.4,201,300],[250.5,350.4,301,400],[350.5,500.4,401,500]];
+function pmToAqi(c){
+  c=Math.max(0,c);
+  for(var i=0;i<BP.length;i++){
+    var b=BP[i];
+    if(c<=b[1]+0.05||i===BP.length-1){
+      var cc=Math.min(Math.max(c,b[0]),b[1]);
+      return Math.round((b[3]-b[2])/(b[1]-b[0])*(cc-b[0])+b[2]);
+    }
+  }
+  return 500;
+}
+var CATS=[
+  {max:50,name:'Good',bg:'#2e9e5b',fg:'#fff',tip:'Air quality is good. Enjoy outdoor activities.'},
+  {max:100,name:'Moderate',bg:'#f2c418',fg:'#2a2200',tip:'Air is acceptable. Unusually sensitive people may feel mild effects during long exertion.'},
+  {max:150,name:'Unhealthy for sensitive groups',bg:'#f58a1f',fg:'#2a1500',tip:'Children, older adults and people with asthma or heart disease should cut down long outdoor activity.'},
+  {max:200,name:'Unhealthy',bg:'#e0402f',fg:'#fff',tip:'Everyone may feel effects. Avoid heavy outdoor exercise and consider a well-fitted N95 mask outdoors.'},
+  {max:300,name:'Very unhealthy',bg:'#8a3fb8',fg:'#fff',tip:'Avoid outdoor activity. Keep windows closed and use a purifier if you have one.'},
+  {max:9999,name:'Hazardous',bg:'#7a1f3d',fg:'#fff',tip:'Emergency conditions. Stay indoors in clean air and seek medical help if you feel unwell.'}
+];
+function cat(aqi){for(var i=0;i<CATS.length;i++){if(aqi<=CATS[i].max)return CATS[i]}return CATS[5]}
+function fmt(n,d){return (n===null||n===undefined||isNaN(n))?'—':Number(n).toFixed(d||0)}
+function effective(pm,out,mask,pur){
+  out=Math.min(Math.max(out,0),24);
+  var indoor=24-out;
+  var inFactor=0.6*(pur?0.3:1);
+  return (out*pm*(1-mask)+indoor*pm*inFactor)/24;
+}
+
+/* ---------- calculator ---------- */
+$('cCity').addEventListener('change',function(){
+  if(this.value!=='custom'){$('cPm').value=this.value}
+});
+$('cPm').addEventListener('input',function(){$('cCity').value='custom'});
+$('cGo').addEventListener('click',function(){
+  var pm=parseFloat($('cPm').value),out=parseFloat($('cOut').value),days=parseFloat($('cDays').value);
+  var mask=parseFloat($('cMask').value),pur=$('cPur').value==='1';
+  if(isNaN(pm)||pm<=0||isNaN(out)||out<0||out>24||isNaN(days)||days<1){
+    alert_inline('Please enter a PM2.5 value above 0, outdoor hours between 0 and 24, and at least 1 day.');
+    return;
+  }
+  var aqi=pmToAqi(pm),c=cat(aqi);
+  var eff=effective(pm,out,mask,pur);
+  var base=effective(pm,out,0,false);
+  var cig=eff/22;
+  var saved=base>0?Math.round((1-eff/base)*100):0;
+  $('cEmpty').hidden=true;$('cOutBox').hidden=false;
+  var b=$('cBadge');b.textContent=c.name;b.style.background=c.bg;b.style.color=c.fg;
+  $('rAqi').textContent=aqi;
+  $('rEff').textContent=fmt(eff,1);
+  $('rCig').textContent=fmt(cig,1);
+  $('rTot').textContent=fmt(cig*days,0);
+  $('rWho').textContent=fmt(eff/5,1)+'×';
+  $('rSave').textContent=saved+'%';
+  var extra=mask>0.5?' Your mask choice makes a large difference.':(mask>0?' A cloth or surgical mask helps only a little. An N95 would help much more.':(out>=2&&aqi>150?' A well-fitted N95 mask would cut your outdoor exposure sharply.':''));
+  $('rAdvice').textContent=c.tip+extra;
+});
+function alert_inline(msg){
+  $('cEmpty').hidden=false;$('cOutBox').hidden=true;
+  $('cEmpty').innerHTML='<div class="big">⚠️</div><p></p>';
+  $('cEmpty').querySelector('p').textContent=msg;
+}
+
+/* ---------- live monitor ---------- */
+var state={lat:28.6519,lon:77.2315,name:'Delhi, India',data:null};
+var GEO='https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=';
+var AQ='https://air-quality-api.open-meteo.com/v1/air-quality';
+
+function setStatus(msg,err,retry){
+  var s=$('mStatus');
+  s.className='status'+(err?' err':'');
+  s.textContent=msg;
+  if(retry){
+    var b=document.createElement('button');
+    b.className='btn btn-brand';b.style.cssText='margin-left:12px;padding:6px 16px;font-size:.85rem';
+    b.textContent='Retry';b.addEventListener('click',loadAir);
+    s.appendChild(b);
+  }
+}
+function hemi(v,p,n){return Math.abs(v).toFixed(4)+'° '+(v>=0?p:n)}
+function setLoc(){
+  $('mLoc').textContent=state.name+' ('+hemi(state.lat,'N','S')+', '+hemi(state.lon,'E','W')+')';
+}
+
+function fetchJson(url){
+  return fetch(url).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  });
+}
+
+function loadAir(){
+  setLoc();
+  setStatus('Connecting to Open-Meteo… fetching air quality data.');
+  var url=AQ+'?latitude='+state.lat+'&longitude='+state.lon+
+    '&current=us_aqi,pm2_5,pm10&hourly=pm2_5,us_aqi&past_days=7&forecast_days=3&timezone=auto';
+  fetchJson(url).then(function(d){
+    if(!d||!d.hourly||!d.hourly.time)throw new Error('No data returned');
+    state.data=d;
+    setStatus('✅ Live data loaded. Last update: '+(d.current&&d.current.time?d.current.time.replace('T',' '):'n/a')+' (local time of the city).');
+    render();
+  }).catch(function(){
+    setStatus('⚠️ Could not load air quality data. Please check your internet connection and try again.',true,true);
+  });
+}
+
+function nowIndex(d){
+  var t=d.current&&d.current.time;
+  var i=t?d.hourly.time.indexOf(t):-1;
+  if(i<0){
+    // fall back to the last hour that has a value before the forecast starts
+    i=Math.min(7*24+new Date().getHours(),d.hourly.time.length-1);
+  }
+  return i;
+}
+function avg(arr){
+  var s=0,n=0;
+  arr.forEach(function(v){if(v!==null&&v!==undefined&&!isNaN(v)){s+=v;n++}});
+  return n?s/n:null;
+}
+
+function render(){
+  var d=state.data;if(!d)return;
+  var h=d.hourly,ni=nowIndex(d);
+  var pmNow=d.current&&d.current.pm2_5!=null?d.current.pm2_5:h.pm2_5[ni];
+  var pm10=d.current&&d.current.pm10!=null?d.current.pm10:null;
+  var aqiNow=d.current&&d.current.us_aqi!=null?d.current.us_aqi:h.us_aqi[ni];
+  var c=cat(aqiNow);
+  $('tAqi').textContent=fmt(aqiNow);$('tAqi').style.color=c.bg;
+  $('tAqiCat').textContent=c.name;
+  $('tPm25').textContent=fmt(pmNow,1);
+  $('tPm10').textContent=fmt(pm10,1);
+  var last24=h.pm2_5.slice(Math.max(0,ni-23),ni+1);
+  var a24=avg(last24);
+  $('tAvg').textContent=fmt(a24,1);
+  $('tCig').textContent=a24===null?'—':fmt(a24/22,1);
+  var out=parseFloat($('mOut').value)||0,mask=parseFloat($('mMask').value),pur=$('mPur').value==='1';
+  var eff=a24===null?null:effective(a24,out,mask,pur);
+  $('tYou').textContent=fmt(eff,1);
+
+  // cleanest hour next 24h
+  var bestI=-1,bestV=Infinity;
+  for(var i=ni+1;i<=Math.min(ni+24,h.time.length-1);i++){
+    var v=h.pm2_5[i];
+    if(v!==null&&v<bestV){bestV=v;bestI=i}
+  }
+  if(bestI>=0){
+    var hr=parseInt(h.time[bestI].slice(11,13),10);
+    var lab=(hr%12===0?12:hr%12)+':00 '+(hr<12?'AM':'PM');
+    var dayTag=h.time[bestI].slice(0,10)===h.time[ni].slice(0,10)?'today':'tomorrow';
+    $('tBest').textContent=lab+' ('+dayTag+')';
+    $('tBestS').textContent='Forecast PM2.5 about '+fmt(bestV,1)+' µg/m³ — best time for a walk or exercise';
+  }else{$('tBest').textContent='—'}
+
+  var advice=c.tip;
+  if(a24!==null){
+    advice+=' The last 24 hours averaged '+fmt(a24,1)+' µg/m³ PM2.5, which is '+fmt(a24/5,1)+'× the WHO annual guideline.';
+    if(mask>0||pur){advice+=' With your settings you breathe about '+fmt(eff,1)+' µg/m³ on average.'}
+  }
+  $('mAdvice').textContent=advice;
+
+  drawDaily(d,ni);
+  drawHourly(d,ni);
+}
+
+/* daily averages */
+function dailyAverages(d){
+  var days=[],map={};
+  d.hourly.time.forEach(function(t,i){
+    var k=t.slice(0,10);
+    if(!(k in map)){map[k]=days.length;days.push({date:k,vals:[]})}
+    days[map[k]].vals.push(d.hourly.pm2_5[i]);
+  });
+  return days.map(function(x){return {date:x.date,v:avg(x.vals)}});
+}
+function pmColor(v){return cat(pmToAqi(v)).bg}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function shortDate(s){return parseInt(s.slice(8,10),10)+' '+MON[parseInt(s.slice(5,7),10)-1]}
+
+function prep(canvas){
+  var dpr=window.devicePixelRatio||1;
+  var w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  var ctx=canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx:ctx,w:w,h:h};
+}
+function niceMax(v){
+  var steps=[20,40,60,100,150,200,300,500,800,1000];
+  for(var i=0;i<steps.length;i++){if(v<=steps[i])return steps[i]}
+  return Math.ceil(v/100)*100;
+}
+
+function drawDaily(d,ni){
+  var c=prep($('chDaily')),ctx=c.ctx,W=c.w,H=c.h;
+  var days=dailyAverages(d).filter(function(x){return x.v!==null});
+  if(!days.length)return;
+  var todayKey=d.hourly.time[ni].slice(0,10);
+  var mx=niceMax(Math.max.apply(null,days.map(function(x){return x.v})));
+  var L=38,R=8,T=14,B=30,pw=W-L-R,ph=H-T-B;
+  ctx.font='11px Inter, sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.strokeStyle='#e2ebef';ctx.fillStyle='#4a5d68';ctx.lineWidth=1;
+  for(var g=0;g<=4;g++){
+    var yv=mx*g/4,y=T+ph-ph*g/4;
+    ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+    ctx.fillText(Math.round(yv),L-6,y);
+  }
+  // WHO 24h guideline line (15 µg/m³)
+  if(mx>=15){
+    var yw=T+ph-ph*15/mx;
+    ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#2e9e5b';
+    ctx.beginPath();ctx.moveTo(L,yw);ctx.lineTo(W-R,yw);ctx.stroke();ctx.restore();
+    ctx.textAlign='left';ctx.fillStyle='#2e9e5b';ctx.fillText('WHO 24h: 15',L+4,yw-8);
+  }
+  var slot=pw/days.length,bw=Math.min(slot*0.65,38);
+  days.forEach(function(x,i){
+    var bh=ph*x.v/mx,bx=L+slot*i+(slot-bw)/2,by=T+ph-bh;
+    var forecast=x.date>todayKey;
+    ctx.globalAlpha=forecast?0.5:1;
+    ctx.fillStyle=pmColor(x.v);
+    ctx.fillRect(bx,by,bw,bh);
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#10222b';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText(Math.round(x.v),bx+bw/2,by-2);
+    ctx.fillStyle=x.date===todayKey?'#0b6e8a':'#4a5d68';
+    ctx.font=(x.date===todayKey?'600 ':'')+'10px Inter, sans-serif';
+    ctx.textBaseline='top';
+    ctx.fillText(shortDate(x.date),bx+bw/2,T+ph+8);
+    ctx.font='11px Inter, sans-serif';
+  });
+}
+
+function drawHourly(d,ni){
+  var c=prep($('chHourly')),ctx=c.ctx,W=c.w,H=c.h;
+  var vals=d.hourly.us_aqi,n=vals.length;
+  var clean=vals.filter(function(v){return v!==null});
+  if(!clean.length)return;
+  var mx=niceMax(Math.max.apply(null,clean));
+  var L=38,R=8,T=14,B=30,pw=W-L-R,ph=H-T-B;
+  function X(i){return L+pw*i/(n-1)}
+  function Y(v){return T+ph-ph*v/mx}
+  ctx.font='11px Inter, sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.strokeStyle='#e2ebef';ctx.fillStyle='#4a5d68';ctx.lineWidth=1;
+  for(var g=0;g<=4;g++){
+    var y=T+ph-ph*g/4;
+    ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+    ctx.fillText(Math.round(mx*g/4),L-6,y);
+  }
+  // forecast shading
+  ctx.fillStyle='rgba(11,110,138,.07)';
+  ctx.fillRect(X(ni),T,W-R-X(ni),ph);
+  // area + line
+  ctx.beginPath();var started=false;
+  vals.forEach(function(v,i){
+    if(v===null)return;
+    if(!started){ctx.moveTo(X(i),Y(v));started=true}else ctx.lineTo(X(i),Y(v));
+  });
+  ctx.strokeStyle='#0b6e8a';ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+  // x labels: one per day at midnight
+  ctx.fillStyle='#4a5d68';ctx.textAlign='center';ctx.textBaseline='top';ctx.font='10px Inter, sans-serif';
+  var lastLabelX=-100;
+  d.hourly.time.forEach(function(t,i){
+    if(t.slice(11,13)==='00'){
+      var x=X(i);
+      ctx.strokeStyle='#eef3f6';ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();
+      if(x-lastLabelX>44&&x>L+10&&x<W-R-14){ctx.fillText(shortDate(t),x,T+ph+8);lastLabelX=x}
+    }
+  });
+  // now marker
+  var nx=X(ni);
+  ctx.strokeStyle='#f2a516';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(nx,T);ctx.lineTo(nx,T+ph);ctx.stroke();
+  if(vals[ni]!==null){
+    ctx.fillStyle='#f2a516';ctx.beginPath();ctx.arc(nx,Y(vals[ni]),4.5,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#8a5b00';ctx.font='600 10px Inter, sans-serif';ctx.textAlign=nx>W-60?'right':'left';ctx.textBaseline='top';
+  ctx.fillText('Now',nx+(nx>W-60?-6:6),T+2);
+}
+
+/* search */
+function search(){
+  var q=$('mQ').value.trim();
+  if(q.length<2){setStatus('Type at least 2 letters of a city name.',true);return}
+  setStatus('Searching for "'+q+'"…');
+  fetchJson(GEO+encodeURIComponent(q)).then(function(r){
+    var list=r.results||[];
+    var ul=$('mSuggest');ul.innerHTML='';
+    if(!list.length){ul.hidden=true;setStatus('No city found for "'+q+'". Try another spelling.',true);return}
+    list.forEach(function(p){
+      var li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';
+      b.textContent=[p.name,p.admin1,p.country].filter(Boolean).join(', ');
+      b.addEventListener('click',function(){
+        state.lat=p.latitude;state.lon=p.longitude;
+        state.name=[p.name,p.admin1,p.country].filter(Boolean).join(', ');
+        ul.hidden=true;ul.innerHTML='';$('mQ').value='';
+        loadAir();
+      });
+      li.appendChild(b);ul.appendChild(li);
+    });
+    ul.hidden=false;
+    setStatus('Pick your city from the list below the search box.');
+  }).catch(function(){
+    setStatus('⚠️ City search failed. Please check your internet connection and try again.',true);
+  });
+}
+$('mSearch').addEventListener('click',search);
+$('mQ').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();search()}});
+$('mRecalc').addEventListener('click',render);
+['mOut','mMask','mPur'].forEach(function(id){$(id).addEventListener('change',render)});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(render,150)});
+
+loadAir();
+})();
+</script>
+</body>
+</html>
